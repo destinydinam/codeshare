@@ -1,0 +1,343 @@
+# CodeShare - Secure File Sharing Platform Requirements
+
+## 1. Project Overview
+
+A secure, permanent file sharing platform that allows users to upload code files via curl or web interface, share them with access codes, and enable recipients to view (with syntax highlighting) or download the files.
+
+## 2. Tech Stack
+
+- **Framework**: Next.js 15+ (App Router)
+- **Database**: PostgreSQL
+- **ORM**: Drizzle ORM
+- **File Storage**: Direct database storage
+- **Password Hashing**: Oslo (Argon2id)
+- **UI Components**: shadcn/ui (latest version)
+- **Styling**: Tailwind CSS
+- **Syntax Highlighting**: react-syntax-highlighter
+- **File Size Limit**: 5MB maximum
+- **Mobile**: Responsive design mandatory
+
+## 3. Database Schema (Drizzle ORM)
+
+```typescript
+// lib/db/schema.ts
+import {
+  pgTable,
+  text,
+  timestamp,
+  integer,
+  boolean,
+} from "drizzle-orm/pg-core";
+
+export const files = pgTable("files", {
+  // Unique identifier for the file
+  id: text("id").primaryKey(),
+
+  // File metadata
+  filename: text("filename").notNull(),
+  originalName: text("original_name").notNull(),
+  size: integer("size").notNull(),
+  mimeType: text("mime_type").notNull(),
+
+  // File content and storage
+  content: text("content"), // For direct content uploads
+
+  // Access control
+  isPrivate: boolean("is_private").notNull().default(false),
+  accessCodeHash: text("access_code_hash"), // Hashed access code for private files
+
+  // Tracking
+  downloadCount: integer("download_count").notNull().default(0),
+
+  // Timestamps
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export type File = typeof files.$inferSelect;
+export type NewFile = typeof files.$inferInsert;
+```
+
+## 4. Expected Curl Commands and Outputs
+
+### 4.1 Upload Command Examples
+
+#### Basic Upload (Public File)
+
+```bash
+curl -X POST https://yourdomain.com/api/upload \
+  -F "file=@script.py"
+```
+
+**Expected Response:**
+
+```json
+{
+  "success": true,
+  "fileId": "clx7k2m9p0001xyz123abc",
+  "filename": "script.py",
+  "size": 1024,
+  "isPrivate": false,
+  "url": "https://yourdomain.com/v/clx7k2m9p0001xyz123abc"
+}
+```
+
+#### Private Upload with Access Code
+
+```bash
+curl -X POST https://yourdomain.com/api/upload \
+  -F "file=@main.js" \
+  -F "accessCode=mySecretCode123"
+```
+
+**Expected Response:**
+
+```json
+{
+  "success": true,
+  "fileId": "clx7k2m9p0001xyz123abc",
+  "filename": "main.js",
+  "size": 2048,
+  "isPrivate": true,
+  "url": "https://yourdomain.com/v/clx7k2m9p0001xyz123abc"
+}
+```
+
+#### Direct Content Upload
+
+```bash
+curl -X POST https://yourdomain.com/api/upload \
+  -F "content=console.log('Hello World')" \
+  -F "filename=hello.js"
+```
+
+**Expected Response:**
+
+```json
+{
+  "success": true,
+  "fileId": "clx7k2m9p0001xyz123abc",
+  "filename": "hello.js",
+  "size": 26,
+  "isPrivate": false,
+  "url": "https://yourdomain.com/v/clx7k2m9p0001xyz123abc"
+}
+```
+
+### 4.2 Download Command Examples
+
+#### Public File Download
+
+```bash
+curl -X GET https://yourdomain.com/api/files/clx7k2m9p0001xyz123abc/download
+```
+
+**Expected Response:** File content with appropriate headers
+
+#### Private File Download
+
+```bash
+curl -X POST https://yourdomain.com/api/files/clx7k2m9p0001xyz123abc/download \
+  -F "accessCode=mySecretCode123"
+```
+
+**Expected Response:** File content with appropriate headers
+
+#### Curl Download Command
+
+```bash
+curl -X GET https://yourdomain.com/api/files/clx7k2m9p0001xyz123abc/curl
+```
+
+**Expected Response:** File content with appropriate headers
+
+## 5. API Endpoints
+
+### 5.1 Upload Endpoint
+
+```typescript
+POST / api / upload;
+```
+
+**Form Data:**
+
+- `file` (optional): File to upload
+- `content` (optional): Direct content
+- `filename` (required if content): Filename for content
+- `accessCode` (optional): Access code to make file private
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "fileId": "string",
+  "filename": "string",
+  "size": number,
+  "isPrivate": boolean,
+  "url": "string"
+}
+```
+
+### 5.2 Download Endpoints
+
+```typescript
+GET / api / files / [id] / download;
+POST / api / files / [id] / download;
+```
+
+**POST Form Data:**
+
+- `accessCode` (required for private files): Access code
+
+### 5.3 View Endpoint
+
+```typescript
+GET / api / files / [id];
+```
+
+**Query Parameters:**
+
+- `accessCode` (optional): Access code for private files
+
+### 5.4 Curl Download Endpoint
+
+```typescript
+GET / api / files / [id] / curl;
+POST / api / files / [id] / curl;
+```
+
+**GET Query Parameters:**
+
+- `accessCode` (optional): Access code for private files
+
+**POST Form Data:**
+
+- `accessCode` (required for private files): Access code
+
+## 6. File Validation
+
+### 6.1 Allowed File Types
+
+- Text files (`.txt`, `.md`, `.log`)
+- Code files (`.js`, `.ts`, `.py`, `.java`, `.c`, `.cpp`, etc.)
+- Configuration files (`.json`, `.yaml`, `.yml`, `.toml`, `.ini`)
+- Shell scripts (`.sh`, `.bash`, `.zsh`, `.fish`, `.ps1`)
+- SQL files (`.sql`)
+- Documentation (`.md`, `.txt`)
+
+### 6.2 File Size Limits
+
+- **File Upload**: 5MB maximum
+- **Direct Content**: 100KB maximum
+
+### 6.3 Access Code Validation
+
+- **Minimum Length**: 4 characters
+- **Maximum Length**: 50 characters
+- **Required**: For private files
+
+## 7. Security Requirements
+
+### 7.1 Access Code Hashing
+
+- Use Oslo (Argon2id) for hashing access codes
+- Store only hashed versions in database
+- Verify access codes using secure comparison
+
+### 7.2 File Content Validation
+
+- Validate file content is text-based
+- Reject binary files
+- Sanitize file content if necessary
+
+### 7.3 Rate Limiting
+
+- Implement rate limiting on upload endpoints
+- Prevent abuse and spam
+
+## 8. UI Requirements
+
+### 8.1 Upload Interface
+
+- Drag and drop file upload
+- Direct content paste
+- Access code input for private files
+- File type validation
+- Progress indicators
+
+### 8.2 File Viewing
+
+- Syntax highlighting based on file extension
+- Copy to clipboard functionality
+- Download button
+- Access code input for private files
+
+### 8.3 Responsive Design
+
+- Mobile-first approach
+- Works on all screen sizes
+- Touch-friendly interface
+
+## 9. Error Handling
+
+### 9.1 Upload Errors
+
+- File too large
+- Invalid file type
+- Missing required fields
+- Server errors
+
+### 9.2 Download Errors
+
+- File not found
+- Invalid access code
+- File expired (if implemented)
+
+### 9.3 User-Friendly Messages
+
+- Clear error messages
+- Helpful suggestions
+- Proper HTTP status codes
+
+## 10. Performance Requirements
+
+### 10.1 File Storage
+
+- Store file content directly in database
+- Efficient database queries
+- Proper indexing
+
+### 10.2 Caching
+
+- Cache frequently accessed files
+- Implement CDN for static assets
+- Optimize database queries
+
+### 10.3 Monitoring
+
+- Track upload/download statistics
+- Monitor server performance
+- Log errors and issues
+
+## 11. Deployment
+
+### 11.1 Environment Variables
+
+```env
+DATABASE_URL="postgresql://username:password@localhost:5432/codeshare"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+```
+
+### 11.2 Database Setup
+
+- PostgreSQL database
+- Drizzle ORM migrations
+- Proper indexing
+
+### 11.3 Production Considerations
+
+- HTTPS only
+- Proper CORS configuration
+- Rate limiting
+- Monitoring and logging

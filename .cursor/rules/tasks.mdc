@@ -1,0 +1,286 @@
+# CodeShare - Development Task List
+
+## Phase 1: Project Setup & Dependencies
+
+### 1.2 Database Setup
+
+- [ ] Install and configure drizzle orm with PostgreSQL
+- [ ] Create database connection configuration
+- [ ] Implement database schema (files table)
+- [ ] Set up database migrations
+
+### 1.3 File Storage Setup
+
+- [ ] Configure direct database storage for file content
+- [ ] Set up file content validation
+- [ ] Configure file upload limits and restrictions
+- [ ] Test file upload functionality
+
+### 1.4 Authentication & Security
+
+- [ ] Install Oslo (Argon2id) for password hashing
+- [ ] Implement access code hashing functionality
+- [ ] Set up security middleware and validation
+
+## Phase 2: Core API Development
+
+### 2.1 File Upload API
+
+- [ ] Create `/api/upload` route
+- [ ] Implement file validation (size, type)
+- [ ] Add direct database storage integration
+- [ ] Implement access code hashing
+- [ ] Add database record creation
+- [ ] Return proper JSON responses with URLs
+- [ ] Handle direct content upload (no file)
+- [ ] Add file content validation
+
+### 2.2 File Download API
+
+- [ ] Create `/api/files/[id]/download` route
+- [ ] Implement public file download (GET)
+- [ ] Implement private file download (POST with code)
+- [ ] Add file existence validation
+- [ ] Implement download count tracking
+- [ ] Add proper HTTP headers for file downloads
+
+### 2.3 Curl Download API
+
+- [ ] Create `/api/files/[id]/curl` route
+- [ ] Implement form data handling for access codes
+- [ ] Add file streaming functionality
+- [ ] Set proper Content-Disposition headers
+- [ ] Handle private file access verification
+
+### 2.4 File Deletion API
+
+- [ ] Create `/api/files/[id]` DELETE route
+- [ ] Implement public file deletion
+- [ ] Implement private file deletion with code verification
+- [ ] Add database record deletion
+
+### 2.5 File Viewing API
+
+- [ ] Create `/api/files/[id]` GET route
+- [ ] Implement file content retrieval
+- [ ] Add access code verification for private files
+- [ ] Return file metadata and content
+
+## Phase 3: Utility Functions & Helpers
+
+### 3.1 File Detection Utilities
+
+- [ ] Create `lib/utils/file-detection.ts`
+- [ ] Implement `getLanguageFromFilename` function
+- [ ] Add comprehensive language mapping
+- [ ] Implement `isValidCodeFile` function
+- [ ] Test file type detection with various extensions
+
+### 3.2 Database Utilities
+
+- [ ] Create database connection utilities
+- [ ] Implement database schema types
+- [ ] Add database migration scripts
+- [ ] Create database seeding utilities
+
+### 3.3 Validation Utilities
+
+- [ ] Create file size validation
+- [ ] Implement file type validation
+- [ ] Add access code validation
+- [ ] Create file content validation
+
+## Phase 4: UI Components Development
+
+### 4.1 Upload Form Component
+
+- [ ] Create `components/upload-form.tsx`
+- [ ] Implement file selection with drag & drop
+- [ ] Add access code input for private files
+- [ ] Add direct content paste functionality
+- [ ] Implement file validation feedback
+- [ ] Add upload progress indicators
+- [ ] Create success/error message handling
+
+### 4.2 File Viewer Component
+
+- [ ] Create `components/code-viewer.tsx`
+- [ ] Implement syntax highlighting
+- [ ] Add copy to clipboard functionality
+- [ ] Create download button
+- [ ] Add access code input for private files
+- [ ] Implement responsive design
+- [ ] Add file metadata display
+
+### 4.3 Access Code Input Component
+
+- [ ] Create `components/access-code-input.tsx`
+- [ ] Implement secure access code input
+- [ ] Add validation and error handling
+- [ ] Create loading states
+- [ ] Add accessibility features
+
+## Phase 5: Pages & Routing
+
+### 5.1 Home Page
+
+- [ ] Create main upload interface
+- [ ] Add feature highlights
+- [ ] Implement usage examples
+- [ ] Add curl command examples
+- [ ] Create responsive design
+
+### 5.2 File View Page
+
+- [ ] Create `/v/[id]` route
+- [ ] Implement file content display
+- [ ] Add syntax highlighting
+- [ ] Create download functionality
+- [ ] Add access code handling
+- [ ] Implement error pages
+
+### 5.3 About Page
+
+- [ ] Create about page with project story
+- [ ] Add tech stack information
+- [ ] Include usage examples
+- [ ] Add contributor information
+
+## Phase 6: Styling & UI/UX
+
+### 6.1 Design System
+
+- [ ] Set up Tailwind CSS
+- [ ] Install and configure shadcn/ui
+- [ ] Create custom color scheme
+- [ ] Implement dark mode support
+- [ ] Add responsive breakpoints
+
+### 6.2 Component Styling
+
+- [ ] Style upload form
+- [ ] Design file viewer
+- [ ] Create button components
+- [ ] Add loading animations
+- [ ] Implement error states
+
+### 6.3 Mobile Optimization
+
+- [ ] Test mobile responsiveness
+- [ ] Optimize touch interactions
+- [ ] Add mobile-specific features
+- [ ] Test on various devices
+
+## Phase 7: Testing & Quality Assurance
+
+### 7.1 API Testing
+
+- [ ] Test file upload functionality
+- [ ] Verify download endpoints
+- [ ] Test access code validation
+- [ ] Check error handling
+- [ ] Test rate limiting
+
+### 7.2 UI Testing
+
+- [ ] Test upload form
+- [ ] Verify file viewer
+- [ ] Test mobile responsiveness
+- [ ] Check accessibility
+- [ ] Test error states
+
+### 7.3 Integration Testing
+
+- [ ] Test complete upload/download flow
+- [ ] Verify private file access
+- [ ] Test curl commands
+- [ ] Check database operations
+
+## Phase 8: Performance & Optimization
+
+### 8.1 Database Optimization
+
+- [ ] Add proper database indexes
+- [ ] Optimize query performance
+- [ ] Implement connection pooling
+- [ ] Add database monitoring
+
+### 8.2 File Handling
+
+- [ ] Optimize file content storage
+- [ ] Implement efficient file reading
+- [ ] Add file size validation
+- [ ] Optimize memory usage
+
+### 8.3 Caching
+
+- [ ] Implement file content caching
+- [ ] Add response caching
+- [ ] Optimize static assets
+- [ ] Add CDN configuration
+
+## Phase 9: Security & Production
+
+### 9.1 Security Hardening
+
+- [ ] Implement rate limiting
+- [ ] Add input validation
+- [ ] Secure access code handling
+- [ ] Add CORS configuration
+- [ ] Implement HTTPS enforcement
+
+### 9.2 Production Deployment
+
+- [ ] Set up production database
+- [ ] Configure environment variables
+- [ ] Set up monitoring and logging
+- [ ] Implement backup strategy
+- [ ] Add error tracking
+
+### 9.3 Documentation
+
+- [ ] Write API documentation
+- [ ] Create deployment guide
+- [ ] Add usage examples
+- [ ] Document curl commands
+- [ ] Create troubleshooting guide
+
+## Phase 10: Maintenance & Monitoring
+
+### 10.1 Monitoring
+
+- [ ] Set up application monitoring
+- [ ] Add error tracking
+- [ ] Monitor database performance
+- [ ] Track usage statistics
+
+### 10.2 Maintenance
+
+- [ ] Regular dependency updates
+- [ ] Database maintenance
+- [ ] Performance monitoring
+- [ ] Security updates
+
+## Completed Tasks
+
+### ✅ Core Features
+
+- [x] Database schema implementation
+- [x] File upload API with direct database storage
+- [x] File download API
+- [x] Access code hashing with Oslo
+- [x] File validation utilities
+- [x] Upload form component
+- [x] Code viewer component
+- [x] Home page with upload interface
+- [x] File view page with syntax highlighting
+- [x] About page with project story
+- [x] Curl download API
+- [x] File deletion API
+- [x] Direct content upload support
+- [x] Private file access control
+- [x] Mobile responsive design
+- [x] Error handling and validation
+- [x] Database migrations
+- [x] Environment configuration
+- [x] Production deployment setup
