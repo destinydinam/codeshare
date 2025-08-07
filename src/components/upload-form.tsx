@@ -8,13 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Card,
   CardContent,
   CardDescription,
@@ -117,7 +110,7 @@ export function UploadForm() {
           error: result.error,
         });
       }
-    } catch (error) {
+    } catch {
       setUploadResult({
         success: false,
         error: "Upload failed. Please try again.",
@@ -132,8 +125,8 @@ export function UploadForm() {
     try {
       await navigator.clipboard.writeText(text);
       // You could add a toast notification here
-    } catch (error) {
-      console.error("Failed to copy to clipboard:", error);
+    } catch {
+      console.error("Failed to copy to clipboard");
     }
   };
 

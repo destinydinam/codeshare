@@ -3,7 +3,7 @@
 // File viewing page for CodeShare
 // Displays file content with syntax highlighting and access control
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { CodeViewer } from "@/components/code-viewer";
 import { AccessCodeInput } from "@/components/access-code-input";
@@ -37,43 +37,44 @@ export default function FileViewPage() {
   const [file, setFile] = useState<FileData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [accessCode, setAccessCode] = useState<string>("");
   const [showAccessForm, setShowAccessForm] = useState(false);
 
   // Fetch file data
-  const fetchFile = async (code?: string) => {
-    try {
-      setLoading(true);
-      setError(null);
+  const fetchFile = useCallback(
+    async (code?: string) => {
+      try {
+        setLoading(true);
+        setError(null);
 
-      const url = new URL(`/api/files/${fileId}`, window.location.origin);
-      if (code) {
-        url.searchParams.set("accessCode", code);
+        const url = new URL(`/api/files/${fileId}`, window.location.origin);
+        if (code) {
+          url.searchParams.set("accessCode", code);
+        }
+
+        const response = await fetch(url.toString());
+        const data = await response.json();
+
+        if (response.ok) {
+          setFile(data);
+          setShowAccessForm(false);
+        } else if (response.status === 401) {
+          // File is private, show access form
+          setShowAccessForm(true);
+          setError("This file requires an access code");
+        } else {
+          setError(data.error || "Failed to load file");
+        }
+      } catch {
+        setError("Failed to load file");
+      } finally {
+        setLoading(false);
       }
-
-      const response = await fetch(url.toString());
-      const data = await response.json();
-
-      if (response.ok) {
-        setFile(data);
-        setShowAccessForm(false);
-      } else if (response.status === 401) {
-        // File is private, show access form
-        setShowAccessForm(true);
-        setError("This file requires an access code");
-      } else {
-        setError(data.error || "Failed to load file");
-      }
-    } catch (error) {
-      setError("Failed to load file");
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [fileId]
+  );
 
   // Handle access code submission
   const handleAccessGranted = (code: string) => {
-    setAccessCode(code);
     fetchFile(code);
   };
 
@@ -87,7 +88,7 @@ export default function FileViewPage() {
     if (fileId) {
       fetchFile();
     }
-  }, [fileId]);
+  }, [fileId, fetchFile]);
 
   if (loading) {
     return (
@@ -143,7 +144,8 @@ export default function FileViewPage() {
             </div>
             <CardTitle>File Not Found</CardTitle>
             <CardDescription>
-              The file you're looking for doesn't exist or has been deleted.
+              The file you&apos;re looking for doesn&apos;t exist or has been
+              deleted.
             </CardDescription>
           </CardHeader>
           <CardContent>

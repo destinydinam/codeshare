@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Lock, Eye, AlertCircle } from "lucide-react";
+import { Lock, AlertCircle } from "lucide-react";
 
 interface AccessCodeInputProps {
   onAccessGranted: (accessCode: string) => void;
@@ -44,7 +44,7 @@ export function AccessCodeInput({
       // In a real implementation, you would verify the access code here
       // For now, we'll just call the callback
       onAccessGranted(accessCode);
-    } catch (error) {
+    } catch {
       setError("Invalid access code. Please try again.");
     } finally {
       setIsSubmitting(false);

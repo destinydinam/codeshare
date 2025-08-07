@@ -17,7 +17,6 @@ import {
   Twitter,
   Github,
   ExternalLink,
-  Heart,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";

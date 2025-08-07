@@ -16,15 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import {
-  Copy,
-  Download,
-  Trash2,
-  Eye,
-  File,
-  Calendar,
-  Terminal,
-} from "lucide-react";
+import { Copy, Download, Trash2, Eye, File, Terminal } from "lucide-react";
 
 type FileData = {
   id: string;

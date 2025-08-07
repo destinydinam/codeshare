@@ -84,7 +84,7 @@ export default function Home() {
               <div className="bg-muted p-4 rounded-lg">
                 <code className="text-sm">
                   curl -X POST {appUrl}/api/upload \<br />
-                  &nbsp;&nbsp;-F "file=@example.js"
+                  &nbsp;&nbsp;-F &quot;file=@example.js&quot;
                 </code>
               </div>
             </CardContent>
@@ -104,9 +104,10 @@ export default function Home() {
               <div className="bg-muted p-4 rounded-lg">
                 <code className="text-sm">
                   curl -X POST {appUrl}/api/upload \<br />
-                  &nbsp;&nbsp;-F "content=console.log('Hello World')" \<br />
-                  &nbsp;&nbsp;-F "filename=hello.js" \<br />
-                  &nbsp;&nbsp;-F "accessCode=secret123"
+                  &nbsp;&nbsp;-F &quot;content=console.log(&apos;Hello
+                  World&apos;)&quot; \<br />
+                  &nbsp;&nbsp;-F &quot;filename=hello.js&quot; \<br />
+                  &nbsp;&nbsp;-F &quot;accessCode=secret123&quot;
                 </code>
               </div>
             </CardContent>

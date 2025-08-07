@@ -4,18 +4,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { files } from "@/lib/db/schema";
-import { hashAccessCode, generateAccessCode } from "@/lib/utils/auth";
+import { hashAccessCode } from "@/lib/utils/auth";
 import {
   validateFileSize,
   validateFileType,
   validateAccessCode,
   validateFilename,
   validateFileContent,
-  MAX_FILE_SIZE,
-  MAX_CONTENT_SIZE,
 } from "@/lib/utils/validation";
-import { getLanguageFromFilename } from "@/lib/utils/file-detection";
-import { eq } from "drizzle-orm";
 
 export async function POST(request: NextRequest) {
   try {

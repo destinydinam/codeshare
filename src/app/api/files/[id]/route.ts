@@ -10,10 +10,10 @@ import { eq } from "drizzle-orm";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params;
+    const { id } = await context.params;
     const searchParams = request.nextUrl.searchParams;
     const accessCode = searchParams.get("accessCode");
 
@@ -72,10 +72,10 @@ export async function GET(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = params;
+    const { id } = await context.params;
     const formData = await request.formData();
     const accessCode = formData.get("accessCode") as string;
 
